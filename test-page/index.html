@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>PRISM Test Page</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f5f5f5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: auto;
+      padding: 30px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #999;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      cursor: pointer;
+      border: 1px solid #888;
+      border-radius: 4px;
+      background: #f2f2f2;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #e5e5e5;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    #registrationStatus {
+      margin-top: 20px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    #result {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #f5f5f5;
+      font-size: 14px;
+    }
+
+    .privacy-note {
+      margin-top: 20px;
+      padding: 12px;
+      border-left: 4px solid #333;
+      background: #f7f7f7;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>PRISM Test Website</h1>
+
+    <h2>Registration Form</h2>
+
+    <form id="registrationForm">
+
+      <!-- Full Name -->
+      <label for="name">
+        Full Name
+      </label>
+
+      <input
+        id="name"
+        name="name"
+        type="text"
+        placeholder="Enter your name"
+        required
+      >
+
+
+      <!-- Email -->
+      <label for="email">
+        Email Address
+      </label>
+
+      <input
+        id="email"
+        name="email"
+        type="email"
+        placeholder="Enter your email"
+        required
+      >
+
+
+      <!-- Phone -->
+      <label for="phone">
+        Phone Number
+      </label>
+
+      <input
+        id="phone"
+        name="phone"
+        type="tel"
+        placeholder="Enter your phone number"
+        required
+      >
+
+
+      <!-- Password -->
+      <label for="password">
+        Password
+      </label>
+
+      <input
+        id="password"
+        name="password"
+        type="password"
+        placeholder="Enter your password"
+        required
+      >
+
+
+      <!-- Submit -->
+      <button
+        id="continueButton"
+        type="submit"
+      >
+        Continue
+      </button>
+
+
+      <!-- Disabled button for PRISM DOM testing -->
+      <button
+        id="disabledButton"
+        type="button"
+        disabled
+      >
+        Disabled Button
+      </button>
+
+    </form>
+
+
+    <!-- Registration result -->
+    <p
+      id="registrationStatus"
+    ></p>
+
+
+    <!-- Server result -->
+    <div
+      id="result"
+    ></div>
+
+
+    <!-- Privacy explanation -->
+    <div class="privacy-note">
+      🔒 PRISM monitors sensitive information
+      before it is transmitted to the server.
+    </div>
+
+  </div>
+
+
+  <script>
+
+    const registrationForm =
+      document.getElementById(
+        "registrationForm"
+      );
+
+    const registrationStatus =
+      document.getElementById(
+        "registrationStatus"
+      );
+
+    const result =
+      document.getElementById(
+        "result"
+      );
+
+    const continueButton =
+      document.getElementById(
+        "continueButton"
+      );
+
+
+    /**
+     * Registration form submission.
+     *
+     * The form intentionally creates a request
+     * containing the entered values.
+     *
+     * PRISM will later intercept this request
+     * and sanitize the sensitive information
+     * before it reaches the server.
+     */
+    registrationForm.addEventListener(
+      "submit",
+      async function (event) {
+
+        event.preventDefault();
+
+
+        registrationStatus.textContent =
+          "Submitting registration...";
+
+        result.textContent =
+          "";
+
+
+        continueButton.disabled =
+          true;
+
+
+        /*
+         * Read form values.
+         */
+        const name =
+          document.getElementById(
+            "name"
+          ).value;
+
+        const email =
+          document.getElementById(
+            "email"
+          ).value;
+
+        const phone =
+          document.getElementById(
+            "phone"
+          ).value;
+
+        const password =
+          document.getElementById(
+            "password"
+          ).value;
+
+
+        /*
+         * Create the request payload.
+         *
+         * IMPORTANT:
+         * These are the values entered by
+         * the user.
+         *
+         * PRISM's interception layer will
+         * eventually sanitize this request.
+         */
+        const registrationData = {
+
+          PERSON: name,
+
+          EMAIL: email,
+
+          PHONE: phone,
+
+          PASSWORD: password
+
+        };
+
+
+        try {
+
+          const response =
+            await fetch(
+              "http://127.0.0.1:5000/privacy",
+              {
+
+                method: "POST",
+
+                headers: {
+                  "Content-Type":
+                    "application/json"
+                },
+
+                body:
+                  JSON.stringify(
+                    registrationData
+                  )
+
+              }
+            );
+
+
+          const data =
+            await response.json();
+
+
+          if (
+            response.ok &&
+            data.success
+          ) {
+
+            registrationStatus.textContent =
+              "Registration completed successfully!";
+
+            registrationStatus.style.color =
+              "green";
+
+
+            result.textContent =
+              "✅ Server accepted the protected data.";
+
+          } else {
+
+            registrationStatus.textContent =
+              "Registration could not be completed.";
+
+            registrationStatus.style.color =
+              "red";
+
+
+            result.textContent =
+              `❌ ${
+                data.message ||
+                "Server rejected the request."
+              }`;
+          }
+
+
+        } catch (error) {
+
+          console.error(
+            "Registration error:",
+            error
+          );
+
+
+          registrationStatus.textContent =
+            "Registration failed.";
+
+          registrationStatus.style.color =
+            "red";
+
+
+          result.textContent =
+            "❌ Could not communicate with PRISM server.";
+
+        } finally {
+
+          continueButton.disabled =
+            false;
+
+        }
+
+      }
+    );
+
+  </script>
+
+</body>
+
+</html>
